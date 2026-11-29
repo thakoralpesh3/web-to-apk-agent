@@ -2035,14 +2035,39 @@ public class MainActivity extends Activity {{
                 try {{
                     view.evaluateJavascript(
                         "(function() {{" +
-                        "  var iframes = document.querySelectorAll('iframe');" +
-                        "  for (var i = 0; i < iframes.length; i++) {{" +
-                        "    iframes[i].setAttribute('allowfullscreen', 'true');" +
-                        "    iframes[i].setAttribute('webkitallowfullscreen', 'true');" +
-                        "    var a = iframes[i].getAttribute('allow') || '';" +
-                        "    if (a.indexOf('fullscreen') === -1) {{" +
-                        "      iframes[i].setAttribute('allow', (a ? a + '; ' : '') + 'fullscreen; autoplay; encrypted-media; picture-in-picture');" +
+                        "  function patchIframes() {{" +
+                        "    var iframes = document.querySelectorAll('iframe');" +
+                        "    for (var i = 0; i < iframes.length; i++) {{" +
+                        "      iframes[i].setAttribute('allowfullscreen', 'true');" +
+                        "      iframes[i].setAttribute('webkitallowfullscreen', 'true');" +
+                        "      var a = iframes[i].getAttribute('allow') || '';" +
+                        "      if (a.indexOf('fullscreen') === -1 || a.indexOf('storage-access') === -1) {{" +
+                        "        iframes[i].setAttribute('allow', (a ? a + '; ' : '') + 'fullscreen *; autoplay *; encrypted-media *; picture-in-picture *; storage-access');" +
+                        "      }}" +
                         "    }}" +
+                        "  }}" +
+                        "  function syncPreferredAudio() {{" +
+                        "    var wantsHindi = (location.search.indexOf('audio=hindi') !== -1 || location.search.indexOf('lang=hi') !== -1);" +
+                        "    if (!wantsHindi) return;" +
+                        "    var vids = document.querySelectorAll('video');" +
+                        "    for (var j = 0; j < vids.length; j++) {{" +
+                        "      var tracks = vids[j].audioTracks;" +
+                        "      if (tracks && tracks.length > 1) {{" +
+                        "        for (var k = 0; k < tracks.length; k++) {{" +
+                        "          var lbl = ((tracks[k].label || '') + ' ' + (tracks[k].language || '')).toLowerCase();" +
+                        "          if (lbl.indexOf('hindi') !== -1 || lbl === 'hi' || lbl.indexOf('hin') !== -1) {{" +
+                        "            for (var m = 0; m < tracks.length; m++) tracks[m].enabled = (m === k);" +
+                        "            break;" +
+                        "          }}" +
+                        "        }}" +
+                        "      }}" +
+                        "    }}" +
+                        "  }}" +
+                        "  patchIframes();" +
+                        "  syncPreferredAudio();" +
+                        "  if (!window.__web2apk_iframe_observer && document.body) {{" +
+                        "    window.__web2apk_iframe_observer = new MutationObserver(function() {{ patchIframes(); syncPreferredAudio(); }});" +
+                        "    window.__web2apk_iframe_observer.observe(document.body, {{ childList: true, subtree: true }});" +
                         "  }}" +
                         "  if (!document.getElementById('web2apk-injected-lights-css')) {{" +
                         "    var st = document.createElement('style');" +
@@ -2287,7 +2312,24 @@ public class MainActivity extends Activity {{
             }}
 
             @Override
+            public void onPermissionRequest(final PermissionRequest request) {{
+                runOnUiThread(new Runnable() {{
+                    @Override
+                    public void run() {{
+                        try {{
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {{
+                                request.grant(request.getResources());
+                            }}
+                        }} catch (Exception ignored) {{}}
+                    }}
+                }});
+            }}
+
+            @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {{
+                if (!isUserGesture) {{
+                    return false;
+                }}
                 WebView tempWebView = new WebView(MainActivity.this);
                 tempWebView.setWebViewClient(new WebViewClient() {{
                     @Override

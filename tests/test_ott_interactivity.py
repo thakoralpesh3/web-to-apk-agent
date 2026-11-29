@@ -82,3 +82,9 @@ class TestOttInteractivity(unittest.TestCase):
         self.assertIn("max-width: 100% !important", activity_java)
         self.assertIn("overflow-x: hidden !important", activity_java)
         self.assertNotIn("position: relative !important; z-index: 2147483640", activity_java)
+
+        # 9. Verify WebView grants EME/media permissions, blocks non-user popups, and observes dynamic iframes/audio
+        self.assertIn("onPermissionRequest", activity_java)
+        self.assertIn("if (!isUserGesture)", activity_java)
+        self.assertIn("__web2apk_iframe_observer", activity_java)
+        self.assertIn("syncPreferredAudio", activity_java)
