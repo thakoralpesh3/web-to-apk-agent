@@ -2312,20 +2312,6 @@ public class MainActivity extends Activity {{
             }}
 
             @Override
-            public void onPermissionRequest(final PermissionRequest request) {{
-                runOnUiThread(new Runnable() {{
-                    @Override
-                    public void run() {{
-                        try {{
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {{
-                                request.grant(request.getResources());
-                            }}
-                        }} catch (Exception ignored) {{}}
-                    }}
-                }});
-            }}
-
-            @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {{
                 if (!isUserGesture) {{
                     return false;
