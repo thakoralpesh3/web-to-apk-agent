@@ -77,3 +77,8 @@ class TestOttInteractivity(unittest.TestCase):
         self.assertIn('urlLower.contains(".apk")', activity_java)
         self.assertIn('urlLower.contains(".mp4")', activity_java)
         self.assertIn('Intent.ACTION_VIEW', activity_java)
+
+        # 8. Verify injected player CSS does not override position: fixed/absolute and clamps width to screen
+        self.assertIn("max-width: 100% !important", activity_java)
+        self.assertIn("overflow-x: hidden !important", activity_java)
+        self.assertNotIn("position: relative !important; z-index: 2147483640", activity_java)

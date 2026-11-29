@@ -2047,7 +2047,7 @@ public class MainActivity extends Activity {{
                         "  if (!document.getElementById('web2apk-injected-lights-css')) {{" +
                         "    var st = document.createElement('style');" +
                         "    st.id = 'web2apk-injected-lights-css';" +
-                        "    st.textContent = 'video, iframe[src*=embed], iframe[src*=player], iframe[allowfullscreen], .jwplayer, .video-js, .plyr, [class*=player], [id*=player] {{ position: relative !important; z-index: 2147483640 !important; }}';" +
+                        "    st.textContent = 'html, body {{ max-width: 100vw !important; overflow-x: hidden !important; }} video, iframe[src*=embed], iframe[src*=player], iframe[allowfullscreen], .jwplayer, .video-js, .plyr {{ max-width: 100% !important; box-sizing: border-box !important; z-index: 2147483640 !important; }}';" +
                         "    (document.head || document.documentElement).appendChild(st);" +
                         "  }}" +
                         "  if (window.Web2APK && typeof window.Web2APK.initLightsOutHealer === 'function') {{" +
