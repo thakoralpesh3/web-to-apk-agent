@@ -383,6 +383,10 @@ def main():
     parser.add_argument("--fullscreen", action="store_true", default=True, help="Enable immersive fullscreen")
     parser.add_argument("--icon", type=str, default=None, help="Path to custom application icon")
     parser.add_argument("--no-serve", dest="serve", action="store_false", default=True, help="Do not start Wi-Fi sideload server after build")
+    parser.add_argument("--aab", action="store_true", help="Also export Android App Bundle (.aab) if bundletool is installed")
+    parser.add_argument("--offline-pwa", action="store_true", help="Generate offline Service Worker (sw.js) for --dir builds")
+    parser.add_argument("--assetlinks", type=str, default=None, help="SHA256 cert fingerprint to generate .well-known/assetlinks.json")
+    parser.add_argument("--also-tv", action="store_true", help="Also convert built APK to Android TV via apk-tv-converter-agent")
     parser.add_argument("--sync-github", nargs="?", const="", metavar="COMMIT_MSG", help="Commit and push all changes to GitHub origin main")
     parser.add_argument("--watch-sync", action="store_true", help="Start background automatic GitHub sync daemon")
 
@@ -552,6 +556,10 @@ def main():
         builder = APKBuilder(log_callback=lambda msg, pct: console.print(f"[bold dim][{pct}%][/bold dim] {msg}"))
 
         if args.dir:
+            if args.offline_pwa:
+                from web2apk.extras import generate_offline_sw
+                sw_file = generate_offline_sw(Path(args.dir))
+                console.print(f"[green]✓ Generated offline Service Worker:[/green] {sw_file}")
             res = builder.build_from_directory(
                 source_dir=args.dir,
                 app_name=final_app_name,
@@ -581,6 +589,17 @@ def main():
             )
 
         if res.get("success"):
+            apk_out = Path(res["apk_path"]) if res.get("apk_path") else None
+            if apk_out and args.aab:
+                from web2apk.extras import export_aab_bundle
+                console.print(f"[cyan]AAB Export:[/cyan] {export_aab_bundle(apk_out, apk_out.parent)}")
+            if args.assetlinks:
+                from web2apk.extras import generate_assetlinks_json
+                al_path = generate_assetlinks_json(final_package, [args.assetlinks], apk_out.parent if apk_out else OUTPUT_DIR)
+                console.print(f"[green]✓ Generated assetlinks.json:[/green] {al_path}")
+            if apk_out and args.also_tv:
+                from web2apk.extras import handoff_to_tv_converter
+                console.print(f"[cyan]TV Handoff:[/cyan] {handoff_to_tv_converter(apk_out)}")
             display_success_and_serve(res, default_port=args.port, wait_for_user=args.serve)
         else:
             console.print(f"\n[bold red]❌ Build Failed:[/bold red] {res.get('error')}")
