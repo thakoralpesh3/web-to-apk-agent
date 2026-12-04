@@ -1893,7 +1893,6 @@ public class MainActivity extends Activity {{
                 return false;
             }}
         }};
-        webView.setOnTouchListener(ottTouchListener);
         if (customViewContainer != null) {{
             customViewContainer.setOnTouchListener(ottTouchListener);
         }}

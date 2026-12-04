@@ -88,3 +88,9 @@ class TestOttInteractivity(unittest.TestCase):
         self.assertIn("if (!isUserGesture)", activity_java)
         self.assertIn("__web2apk_iframe_observer", activity_java)
         self.assertIn("syncPreferredAudio", activity_java)
+
+        # 10. Verify WebView handles smartphone touch natively without OnTouchListener or model-substring TV hijack
+        self.assertNotIn("webView.setOnTouchListener", activity_java)
+        self.assertIn("webView.setClickable(true);", activity_java)
+        self.assertIn("webView.requestFocusFromTouch();", activity_java)
+        self.assertNotIn('device.contains("aft")', activity_java)
