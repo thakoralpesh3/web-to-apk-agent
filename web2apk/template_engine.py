@@ -1490,16 +1490,6 @@ public class MainActivity extends Activity {{
                 return true;
             }}
         }} catch (Exception ignored) {{}}
-        try {{
-            String model = Build.MODEL != null ? Build.MODEL.toLowerCase() : "";
-            String device = Build.DEVICE != null ? Build.DEVICE.toLowerCase() : "";
-            String product = Build.PRODUCT != null ? Build.PRODUCT.toLowerCase() : "";
-            if (model.contains("tv") || model.contains("box") || model.contains("fire") ||
-                device.contains("tv") || device.contains("box") || device.contains("aft") ||
-                product.contains("tv") || product.contains("box")) {{
-                return true;
-            }}
-        }} catch (Exception ignored) {{}}
         return false;
     }}
 
@@ -1756,6 +1746,8 @@ public class MainActivity extends Activity {{
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
+        webView.setClickable(true);
+        webView.requestFocusFromTouch();
 
         appInterface = new WebAppInterface();
         webView.addJavascriptInterface(appInterface, "AndroidApp");

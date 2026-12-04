@@ -387,6 +387,7 @@ def main():
     parser.add_argument("--offline-pwa", action="store_true", help="Generate offline Service Worker (sw.js) for --dir builds")
     parser.add_argument("--assetlinks", type=str, default=None, help="SHA256 cert fingerprint to generate .well-known/assetlinks.json")
     parser.add_argument("--also-tv", action="store_true", help="Also convert built APK to Android TV via apk-tv-converter-agent")
+    parser.add_argument("--capacitor", action="store_true", help="Also scaffold a Capacitor Android project using ~/capacitor")
     parser.add_argument("--sync-github", nargs="?", const="", metavar="COMMIT_MSG", help="Commit and push all changes to GitHub origin main")
     parser.add_argument("--watch-sync", action="store_true", help="Start background automatic GitHub sync daemon")
 
@@ -600,6 +601,11 @@ def main():
             if apk_out and args.also_tv:
                 from web2apk.extras import handoff_to_tv_converter
                 console.print(f"[cyan]TV Handoff:[/cyan] {handoff_to_tv_converter(apk_out)}")
+            if args.capacitor:
+                from web2apk.capacitor_bridge import scaffold_capacitor_android
+                cap_out = (apk_out.parent if apk_out else OUTPUT_DIR) / f"{final_package}_capacitor_android"
+                cap_res = scaffold_capacitor_android(Path(args.dir) if args.dir else None, final_app_name, final_package, cap_out, web_url=args.url)
+                console.print(f"[cyan]Capacitor Android:[/cyan] {cap_res}")
             display_success_and_serve(res, default_port=args.port, wait_for_user=args.serve)
         else:
             console.print(f"\n[bold red]❌ Build Failed:[/bold red] {res.get('error')}")
