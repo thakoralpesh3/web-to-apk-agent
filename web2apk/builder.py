@@ -56,7 +56,9 @@ class APKBuilder:
         theme_color: str = "#0f172a",
         extra_permissions: Optional[List[str]] = None,
         session_id: Optional[str] = None,
-        target_device: str = "smartphone"
+        target_device: str = "smartphone",
+        include_capacitor: bool = True,
+        include_craft_anything: bool = True
     ) -> Dict[str, Any]:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         PERSISTENT_WORKSPACES_DIR.mkdir(parents=True, exist_ok=True)
@@ -331,6 +333,43 @@ class APKBuilder:
                 apk_size_mb=round(apk_size_mb, 2)
             )
 
+            capacitor_result = None
+            if include_capacitor:
+                try:
+                    from web2apk.capacitor_bridge import scaffold_capacitor_android
+                    cap_out = OUTPUT_DIR / f"{clean_package}_capacitor_android"
+                    capacitor_result = scaffold_capacitor_android(
+                        None if remote_url else Path(source_dir),
+                        app_name,
+                        clean_package,
+                        cap_out,
+                        web_url=remote_url,
+                    )
+                    if capacitor_result.get("status") == "success":
+                        self.log(f"⚡ Capacitor Android project scaffolded: {cap_out.name}", 96)
+                except Exception as exc:
+                    capacitor_result = {"status": "error", "error": str(exc)}
+
+            craft_anything_result = None
+            if include_craft_anything:
+                try:
+                    from web2apk.craft_anything_bridge import craft_android_blueprint
+                    craft_anything_result = craft_android_blueprint(
+                        source_dir=None if remote_url else Path(source_dir),
+                        app_name=app_name,
+                        package_name=clean_package,
+                        output_dir=OUTPUT_DIR,
+                        web_url=remote_url,
+                        framework=framework,
+                        permissions=permissions,
+                        repairs=repairs,
+                        apk_path=final_apk_path,
+                    )
+                    if craft_anything_result.get("status") == "success":
+                        self.log("🛠️ Craft Anything clean-room blueprint generated", 97)
+                except Exception as exc:
+                    craft_anything_result = {"status": "error", "error": str(exc)}
+
             self.log(f"🌱 Evolution Level: {growth_data['level']} ({growth_data['rank']}) | Total Exp: {growth_data['xp']} XP", 98)
             if target_device == "both":
                 self.log(f"🎉 Dual APK Build Successful! Generated Smartphone ({phone_info['size_mb']} MB) and Android TV ({tv_info['size_mb']} MB)", 100)
@@ -358,7 +397,9 @@ class APKBuilder:
                 "permissions": permissions,
                 "tv_compatible": effective_tv,
                 "growth": growth_data,
-                "security_audit": audit_report
+                "security_audit": audit_report,
+                "capacitor": capacitor_result,
+                "craft_anything": craft_anything_result
             }
         else:
             self.log("❌ APK Compilation failed.", 100)
@@ -377,7 +418,9 @@ class APKBuilder:
         icon_path: Optional[str] = None,
         theme_color: Optional[str] = None,
         extra_permissions: Optional[List[str]] = None,
-        target_device: str = "smartphone"
+        target_device: str = "smartphone",
+        include_capacitor: bool = True,
+        include_craft_anything: bool = True
     ) -> Dict[str, Any]:
         self.log(f"🌐 Inspecting Website & Extracting Brand Assets from: {url}", 8)
         
@@ -456,7 +499,9 @@ class APKBuilder:
             remote_url=url,
             theme_color=final_theme,
             extra_permissions=extra_permissions,
-            target_device=target_device
+            target_device=target_device,
+            include_capacitor=include_capacitor,
+            include_craft_anything=include_craft_anything
         )
 
         try:
