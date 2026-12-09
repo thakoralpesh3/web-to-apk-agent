@@ -28,3 +28,18 @@ def test_reverse_engineer_everything_bridge(tmp_path):
     assert res["status"] == "success"
     assert "hello" in res["discovered_functions"]
     assert (tmp_path / "out" / "reverse_engineer_report.json").exists()
+
+
+def test_fullscreen_main_activity_and_tv_bridge(tmp_path):
+    from web2apk.capacitor_bridge import _inject_tv_bridge, _write_fullscreen_main_activity
+
+    www = tmp_path / "www"
+    www.mkdir()
+    (www / "index.html").write_text("<html><body></body></html>")
+    _inject_tv_bridge(www)
+    assert "capacitor-tv-bridge.js" in (www / "index.html").read_text()
+
+    android = tmp_path / "android"
+    _write_fullscreen_main_activity(android, "com.test.app", True)
+    java = (android / "app/src/main/java/com/test/app/MainActivity.java").read_text()
+    assert "onShowCustomView" in java and "dispatchKeyEvent" in java
