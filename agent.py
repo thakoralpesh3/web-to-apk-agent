@@ -389,6 +389,7 @@ def main():
     parser.add_argument("--also-tv", action="store_true", help="Also convert built APK to Android TV via apk-tv-converter-agent")
     parser.add_argument("--capacitor", action=argparse.BooleanOptionalAction, default=True, help="Include Capacitor Android project scaffolding using ~/capacitor (default: enabled)")
     parser.add_argument("--craft-anything", action=argparse.BooleanOptionalAction, default=True, help="Include Craft Anything clean-room blueprint using ~/craft-anything (default: enabled)")
+    parser.add_argument("--reverse-engineer", action=argparse.BooleanOptionalAction, default=True, help="Include Reverse-Engineer-Everything analysis using ~/reverse-engineer-everything (default: enabled)")
     parser.add_argument("--sync-github", nargs="?", const="", metavar="COMMIT_MSG", help="Commit and push all changes to GitHub origin main")
     parser.add_argument("--watch-sync", action="store_true", help="Start background automatic GitHub sync daemon")
 
@@ -575,7 +576,8 @@ def main():
                 theme_color=final_theme,
                 extra_permissions=final_perms,
                 include_capacitor=args.capacitor,
-                include_craft_anything=args.craft_anything
+                include_craft_anything=args.craft_anything,
+                include_reverse_engineer=args.reverse_engineer
             )
         else:
             res = builder.build_from_url(
@@ -591,7 +593,8 @@ def main():
                 theme_color=final_theme,
                 extra_permissions=final_perms,
                 include_capacitor=args.capacitor,
-                include_craft_anything=args.craft_anything
+                include_craft_anything=args.craft_anything,
+                include_reverse_engineer=args.reverse_engineer
             )
 
         if res.get("success"):
@@ -615,6 +618,8 @@ def main():
                 console.print(f"[cyan]Capacitor Android:[/cyan] {cap_res}")
             if args.craft_anything and res.get("craft_anything"):
                 console.print(f"[cyan]Craft Anything:[/cyan] {res['craft_anything']}")
+            if args.reverse_engineer and res.get("reverse_engineer"):
+                console.print(f"[cyan]Reverse-Engineer-Everything:[/cyan] {res['reverse_engineer']}")
             display_success_and_serve(res, default_port=args.port, wait_for_user=args.serve)
         else:
             console.print(f"\n[bold red]❌ Build Failed:[/bold red] {res.get('error')}")

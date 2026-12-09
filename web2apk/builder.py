@@ -58,7 +58,8 @@ class APKBuilder:
         session_id: Optional[str] = None,
         target_device: str = "smartphone",
         include_capacitor: bool = True,
-        include_craft_anything: bool = True
+        include_craft_anything: bool = True,
+        include_reverse_engineer: bool = True
     ) -> Dict[str, Any]:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         PERSISTENT_WORKSPACES_DIR.mkdir(parents=True, exist_ok=True)
@@ -370,6 +371,20 @@ class APKBuilder:
                 except Exception as exc:
                     craft_anything_result = {"status": "error", "error": str(exc)}
 
+            reverse_engineer_result = None
+            if include_reverse_engineer:
+                try:
+                    from web2apk.reverse_engineer_everything_bridge import analyze_artifact
+                    reverse_engineer_result = analyze_artifact(
+                        target_path=None if remote_url else Path(source_dir),
+                        web_url=remote_url,
+                        output_dir=OUTPUT_DIR,
+                    )
+                    if reverse_engineer_result.get("status") == "success":
+                        self.log("🔎 Reverse-Engineer-Everything analysis report generated", 97)
+                except Exception as exc:
+                    reverse_engineer_result = {"status": "error", "error": str(exc)}
+
             self.log(f"🌱 Evolution Level: {growth_data['level']} ({growth_data['rank']}) | Total Exp: {growth_data['xp']} XP", 98)
             if target_device == "both":
                 self.log(f"🎉 Dual APK Build Successful! Generated Smartphone ({phone_info['size_mb']} MB) and Android TV ({tv_info['size_mb']} MB)", 100)
@@ -399,7 +414,8 @@ class APKBuilder:
                 "growth": growth_data,
                 "security_audit": audit_report,
                 "capacitor": capacitor_result,
-                "craft_anything": craft_anything_result
+                "craft_anything": craft_anything_result,
+                "reverse_engineer": reverse_engineer_result
             }
         else:
             self.log("❌ APK Compilation failed.", 100)
@@ -420,7 +436,8 @@ class APKBuilder:
         extra_permissions: Optional[List[str]] = None,
         target_device: str = "smartphone",
         include_capacitor: bool = True,
-        include_craft_anything: bool = True
+        include_craft_anything: bool = True,
+        include_reverse_engineer: bool = True
     ) -> Dict[str, Any]:
         self.log(f"🌐 Inspecting Website & Extracting Brand Assets from: {url}", 8)
         
@@ -501,7 +518,8 @@ class APKBuilder:
             extra_permissions=extra_permissions,
             target_device=target_device,
             include_capacitor=include_capacitor,
-            include_craft_anything=include_craft_anything
+            include_craft_anything=include_craft_anything,
+            include_reverse_engineer=include_reverse_engineer
         )
 
         try:
